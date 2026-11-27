@@ -1,3 +1,4 @@
+
 local players, httpService, marketplaceService, userInputService, tweenService, workspace,
   runService, textService, pathfindingService, guiService, lighting, replicatedStorage,
   collectionService, teams, textChatService, v1, localPlayer2, v23, v24, v25, font, font2, v28,
@@ -274,8 +275,10 @@ do
     local W = { Theme = Theme, Pages = {}, _conns = {}, _alive = true, _visible = true,
       _floatingEnabled = true, _loaded = false }
 
+    local mobile = userInputService.TouchEnabled
     local NW = UIL:CreateWindow({ ToggleKey = Enum.KeyCode.K, Width = 860, Height = 520,
-      CloseOnOutsideClick = false })
+      CloseOnOutsideClick = false, Mobile = mobile, SingleColumn = mobile,
+      FloatButton = true })
     W.Native = NW
     pcall(NW.SetTitle, NW, "Grand Menu")
     pcall(NW.SetSubtitle, NW, o.Subtitle or "")
@@ -2012,34 +2015,13 @@ do
 
         local v643 = 0
 
-        if userInputService:IsKeyDown(Enum.KeyCode.Space) then
+        if userInputService:IsKeyDown(Enum.KeyCode.Space) or v638.Jump then
           v643 = 1
         elseif userInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
           v643 = -1
         end
 
-        -- MOBILE: o analogico voa para onde a camera olha (igual ao fly antigo)
         local v644md = v638.MoveDirection
-
-        if userInputService.TouchEnabled and not userInputService.KeyboardEnabled
-          and v644md.Magnitude > 0 then
-          local v644cam = workspace.CurrentCamera
-
-          if v644cam then
-            local v644look = v644cam.CFrame.LookVector
-            local v644flat = Vector3.new(v644look.X, 0, v644look.Z)
-            local v644hz = Vector3.new(v644md.X, 0, v644md.Z)
-
-            if v644flat.Magnitude > 0.01 and v644hz.Magnitude > 0.01 then
-              v644flat = v644flat.Unit
-              v644hz = v644hz.Unit * math.min(1, v644md.Magnitude)
-              local v644fwd = v644hz:Dot(v644flat)
-              local v644side = v644hz - v644flat * v644fwd
-              v644md = v644look * v644fwd + v644side
-            end
-          end
-        end
-
         local v644 = v644md + Vector3.new(0, v643, 0)
 
         if v644.Magnitude <= 0 then
@@ -6350,7 +6332,7 @@ Dono: %s
       local v979, v980 = xpcall(function()
         local grandMenuV33 = v495.GrandMenuUI
 
-        local getZoom, getRotationSpeed, f167, f168, f169, f170, f171, f172, f173,
+        local getZoom, getRotationSpeed, f166, f167, f168, f169, f170, f171, f172, f173,
           addSection2, f174, f175, addLabel, f176, f177, f178, grandmenuV3LIBRARY2, f179, f180,
           f181, f182, f183, f184, f185, f186, f187, f188, f189, f190, f191, f192, v981, v982,
           v983, v984, v985, f193, f194, f195, f196, f197, f198, f199, f200, f201, f202, f203,
@@ -6365,7 +6347,8 @@ Dono: %s
           addSection3, f241, addLabel3, f242, addTextbox2, addDropdown6, f243
 
         if grandMenuV33 then
-          local v1109, v1110, atividades, addSection22, color22, roubosHUD, cabecalho, addSection23, locais2, v1157,
+          local v1109, v1110, atividades,
+            addSection22, color22, roubosHUD, cabecalho, addSection23, locais2, v1157,
             teleportLocaisHUD, textLabel9, trabalhoECompras, addSection28, addSection29,
             textLabel11, ajustes
 
@@ -8452,7 +8435,7 @@ Dono: %s
 
             v1.f1("armaNoRecoil", addSection19:AddToggle({
               Flag = "armaNoRecoil",
-              Text = "Sem recoil / tremor de camera",
+              Text = "No recoil",
               Tooltip = "Desliga o coice que gira a camera a cada tiro.",
               Default = v503.armaNoRecoil,
               Callback = function(value217) v503.armaNoRecoil = value217 end,
@@ -8623,9 +8606,7 @@ Dono: %s
                 end
               end,
             }))
-          end
 
-          do
             addSection22 = atividades.SubPagesByName.Roubos:AddSection("Roubos", {
               Column = 1,
               LegacyScope = "Diversos/Roubos",
