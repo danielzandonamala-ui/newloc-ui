@@ -35,6 +35,255 @@ do
                             textChatService = game:GetService("TextChatService")
                             v1 = {}
 
+                            local v2 = getgenv and getgenv() or _G
+
+                            v2.__OIHUB_INTERNAL_TRACE = {
+                              "t1_c7bcbe2e593d02d89e296360", "t2_v1_e05c0b9b295e5508e558",
+                              "t3_4c65f4fa4661d9b12a4b",
+                            }
+
+                            local v3 = getgenv and getgenv() or _G
+                            local oihubTELEMETRY = v3.__OIHUB_TELEMETRY
+                           
+                            local spawn, wait, f1, oihubLICENSE, oihubINTERNALTRACE,
+                              localPlayer, v4, v5, v6, roblox, oihubSECURITYGUARDS, v7,
+                              generateGUID, place, v8, f2, sub, v9, v10, f3
+
+                            if type(oihubTELEMETRY) == "table"
+                              and type(oihubTELEMETRY.token) == "string" then
+                              oihubLICENSE = v3.__OIHUB_LICENSE
+                              oihubINTERNALTRACE = v3.__OIHUB_INTERNAL_TRACE
+                              local v11 = request or http_request or syn and syn.request
+                              localPlayer = players.LocalPlayer
+                              spawn = task.spawn
+                              wait = task.wait
+                              v4 = pcall
+
+                              assert(localPlayer and type(oihubLICENSE) == "table"
+                                and type(oihubINTERNALTRACE) == "table"
+                                and type(v11) == "function", "OiHub: contexto de execução inválido.")
+
+                              assert(oihubLICENSE.marker == oihubTELEMETRY.traceId
+                                and oihubINTERNALTRACE[1] == "t1_" .. oihubTELEMETRY.traceId
+                                and oihubLICENSE.expires
+                                  == math.floor(oihubTELEMETRY.expiresAt / 1000), "OiHub: contexto de licença divergente.")
+
+                              if localPlayer and type(oihubLICENSE) == "table"
+                                and type(oihubINTERNALTRACE) == "table"
+                                and type(v11) == "function" then
+                                v5 = {
+                                  oihubLICENSE.user, oihubLICENSE.marker, oihubLICENSE.build,
+                                  oihubLICENSE.expires,
+                                }
+
+                                v6 = {
+                                  oihubINTERNALTRACE[1], oihubINTERNALTRACE[2],
+                                  oihubINTERNALTRACE[3],
+                                }
+
+                                roblox = {
+                                  userId = localPlayer.UserId,
+                                  username = localPlayer.Name,
+                                  displayName = localPlayer.DisplayName,
+                                }
+
+                                oihubSECURITYGUARDS = v3.__OIHUB_SECURITY_GUARDS
+
+                                if type(oihubSECURITYGUARDS) ~= "table" then
+                                  oihubSECURITYGUARDS = {}
+                                  v3.__OIHUB_SECURITY_GUARDS = oihubSECURITYGUARDS
+                                end
+
+                                local v12 = oihubSECURITYGUARDS[oihubTELEMETRY.script]
+
+                                if type(v12) == "table" then
+                                  if type(v12.stop) == "function" then
+                                    v4(v12.stop)
+                                  end
+
+                                  v12.active = false
+                                end
+
+                                v7 = { active = true }
+                                oihubSECURITYGUARDS[oihubTELEMETRY.script] = v7
+                                generateGUID = nil
+                                place = nil
+                                v8 = nil
+
+                                function f2(event)
+                                  if not oihubTELEMETRY.runtimeUrl
+                                    or not oihubTELEMETRY.runtimeToken then
+                                    return true
+                                  else
+                                    local v13, v14 = v4(function()
+                                      return v11({
+                                        Url = oihubTELEMETRY.runtimeUrl,
+                                        Method = "POST",
+                                        Headers = {
+                                          authorization = "Bearer "
+                                            .. oihubTELEMETRY.runtimeToken,
+                                          ["content-type"] = "application/json",
+                                        },
+                                        Body = httpService:JSONEncode({
+                                          event = event,
+                                          instanceId = generateGUID,
+                                          roblox = roblox,
+                                          place = place,
+                                        }),
+                                      })
+                                    end)
+
+                                    local v15 = v13 and type(v14) == "table"
+                                      and tonumber(v14.StatusCode or v14.Status)
+
+                                    if v15 == 401 or v15 == 403 or v15 == 409 then
+                                      v7.active = false
+                                    end
+
+                                    return v15 == 200
+                                  end
+                                end
+
+                                if oihubTELEMETRY.runtimeUrl and oihubTELEMETRY.runtimeToken then
+                                  generateGUID = httpService:GenerateGUID(false)
+                                  sub = "Place " .. tostring(game.PlaceId)
+
+                                  v4(function()
+                                    local getProductInfo = marketplaceService:GetProductInfo(game.PlaceId)
+
+                                    if type(getProductInfo.Name) == "string" then
+                                      sub = getProductInfo.Name:sub(1, 160)
+                                    end
+                                  end)
+
+                                  place = {
+                                    placeId = game.PlaceId,
+                                    gameId = game.GameId,
+                                    name = sub,
+                                  }
+
+                                  assert(
+                                    f2("start"),
+                                    "OiHub: sessão recusada. Confira sua licença e o limite de sessões."
+                                  )
+
+                                  v8 = os.time()
+
+                                  function v7.stop()
+                                    f2("stop")
+                                    v7.active = false
+                                  end
+
+                                  v4(function()
+                                    starterGui:SetCore("SendNotification", {
+                                      Title = "OiHub · sessão protegida",
+                                      Duration = 8,
+                                      Text = "Conta Roblox, mapa e presença desta sessão são exibidos ao dono da OiHub.",
+                                    })
+                                  end)
+
+                                  v4(function()
+                                    localPlayer.OnTeleport:Connect(function() v7.stop() end)
+                                  end)
+                                end
+
+                                function f1(p1)
+                                  if v9[p1] or not v7.active then
+                                    return
+                                  end
+
+                                  v9[p1] = true
+
+                                  spawn(function()
+                                    for i = 1, 3 do
+                                      if not v7.active
+                                        or os.time() * 1000 >= oihubTELEMETRY.expiresAt then
+                                        break
+                                      else
+                                        local v16, v17 = v4(function()
+                                          return v11({
+                                            Url = oihubTELEMETRY.url,
+                                            Method = "POST",
+                                            Headers = {
+                                              authorization = "Bearer " .. oihubTELEMETRY.token,
+                                              ["content-type"] = "application/json",
+                                            },
+                                            Body = httpService:JSONEncode({
+                                              reason = p1,
+                                              roblox = roblox,
+                                            }),
+                                          })
+                                        end)
+
+                                        local v18 = v16 and type(v17) == "table"
+                                          and tonumber(v17.StatusCode or v17.Status)
+
+                                        if v18 == 200 or v18 == 202 or v18 == 400 or v18 == 401 then
+                                          return
+                                        elseif i < 3 then
+                                          local headers = v16 and type(v17) == "table"
+                                            and (v17.Headers or v17.headers)
+
+                                          local v19 = type(headers) == "table"
+                                            and tonumber(headers["retry-after"]
+                                              or headers["Retry-After"])
+
+                                          wait(math.max(i * 15, math.min(v19 or 0, 300)))
+                                        end
+                                      end
+                                    end
+                                  end)
+                                end
+
+                                v9 = {}
+                                v10 = {}
+
+                                function f3(p2)
+                                  if p2 ~= v10 then
+                                    f1("sentinel-invoked")
+                                    return nil
+                                  end
+
+                                  return v10
+                                end
+
+                                v7.probe = f3
+
+                                spawn(function()
+                                  while v7.active
+                                    and os.time() * 1000 < oihubTELEMETRY.expiresAt do
+                                    local v20, v21 = v4(v7.probe, v10)
+
+                                    if v7.probe ~= f3 or not v20 or v21 ~= v10 then
+                                      f1("sentinel-integrity-changed")
+                                    end
+
+                                    if oihubLICENSE.user ~= v5[1]
+                                      or oihubLICENSE.marker ~= v5[2]
+                                      or oihubLICENSE.build ~= v5[3]
+                                      or oihubLICENSE.expires ~= v5[4] then
+                                      f1("license-context-changed")
+                                    end
+
+                                    if oihubINTERNALTRACE[1] ~= v6[1]
+                                      or oihubINTERNALTRACE[2] ~= v6[2]
+                                      or oihubINTERNALTRACE[3] ~= v6[3] then
+                                      f1("trace-context-changed")
+                                    end
+
+                                    if v8 and os.time() - v8 >= 30 then
+                                      f2("heartbeat")
+                                      v8 = os.time()
+                                    end
+
+                                    wait(15)
+                                  end
+
+                                  if oihubSECURITYGUARDS[oihubTELEMETRY.script] == v7 then
+                                    oihubSECURITYGUARDS[oihubTELEMETRY.script] = nil
+                                  end
+                                end)
+                              end
                             end
                           end
                         end
@@ -49,9 +298,11 @@ do
       end
     end
   end
+end
+
 do
   -- ======================================================================
-  -- Adaptador GrandMenuUI -> NEWLOC UI (Grand Menu)
+  -- Adaptador OiHubV3 -> NEWLOC UI (Grand Menu)
   -- Reimplementa a API usada pelo hub (CreateWindow / AddPage / AddSubPage /
   -- AddSection / AddToggle / AddSlider / ...) em cima da lib NEWLOC.
   -- A logica do hub continua igual; so a camada visual muda.
@@ -62,7 +313,7 @@ do
   local httpService = game:GetService("HttpService")
   local coreGui = game:GetService("CoreGui")
 
-  local oldLib = genv.__GRANDMENU_V3_LIBRARY
+  local oldLib = genv.__OIHUB_V3_LIBRARY
   if oldLib and type(oldLib.DestroyAll) == "function" then
     pcall(oldLib.DestroyAll, oldLib)
   end
@@ -76,6 +327,7 @@ do
     if not ok or type(lib) ~= "table" then
       error("NEWLOC UI nao carregou: " .. tostring(lib), 0)
     end
+    print("[GrandMenu] NEWLOC UI carregada")
     UILib = lib
     return lib
   end
@@ -88,8 +340,8 @@ do
   }
   v25 = Theme
 
-  local Lib = { Name = "GrandMenuUI", Version = "3.0.0", Windows = {}, Theme = Theme,
-    Config = { Folder = "GrandMenu/v3/configs" } }
+  local Lib = { Name = "OiHubV3", Version = "3.0.0", Windows = {}, Theme = Theme,
+    Config = { Folder = "OiHub/v3/configs" } }
   v24 = Lib
 
   -- ---------------------------------------------------------------- utils
@@ -154,9 +406,6 @@ do
     if ok2 and ui then return ui end
     return nil
   end
-
-  -- o hub monta textos com <font color=...>; a lib nao renderiza, entao mostramos texto puro
-  local function plain(v) return (tostring(v):gsub("<[^>]*>", "")) end
 
   local function clamp(v, lo, hi) return math.max(lo, math.min(hi, v)) end
 
@@ -293,80 +542,71 @@ do
     pcall(function() if syn and syn.protect_gui then syn.protect_gui(gui) end end)
     local okHui, hui = pcall(function() return gethui and gethui() end)
     gui.Parent = (okHui and hui) or coreGui
-    -- nenhum botao aparece: o hub so precisa de um objeto invisivel para pendurar os HUDs dele
     local btn = Instance.new("TextButton")
     btn.Name = "FloatingButton"
-    btn.Size = UDim2.fromOffset(0, 0)
-    btn.BackgroundTransparency = 1
-    btn.Text = ""
-    btn.Active = false
-    btn.AutoButtonColor = false
-    btn.Visible = false
+    btn.Size = UDim2.fromOffset(44, 44)
+    btn.Position = UDim2.fromScale(0.02, 0.4)
+    btn.BackgroundColor3 = Theme.Panel
+    btn.TextColor3 = Theme.Neon
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 16
+    btn.Text = "GM"
+    pcall(function() btn.Draggable = true end)
     btn.Parent = gui
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(1, 0)
+    local stroke = Instance.new("UIStroke", btn)
+    stroke.Color = Theme.Neon
+    stroke.Thickness = 1.5
+    btn.Visible = false
     W._floatingEnabled = false
     W.FloatingButton = btn
     W.Gui = gui
 
-    -- ---------------------------------------------------------------- autosave
-    -- Salva TUDO (toggles, sliders, dropdowns, teclas, tecla de minimizar, cores, opacidade, tamanho...)
-    -- e carrega sozinho ao executar. Arquivo: NewlocUI/configs/grandmenu.json
-    local AUTOSAVE = "grandmenu"
+    -- autosave (a UI nova so salva config manualmente)
     local saveQueued = false
     local function queueSave()
       if not W._loaded or saveQueued then return end
       saveQueued = true
       task.delay(2, function()
         saveQueued = false
-        if W._alive then pcall(NW.SaveConfig, NW, AUTOSAVE) end
+        if W._alive then pcall(NW.SaveConfig, NW, "autosave") end
       end)
     end
 
-    -- "foto" do estado atual de todos os controles salvaveis (ordem fixa, para comparar)
-    local function snapshot()
-      local keys = {}
-      for k in pairs(NW.Elements or {}) do keys[#keys + 1] = k end
-      table.sort(keys)
-      local parts = {}
-      for _, k in ipairs(keys) do
-        local el = NW.Elements[k]
-        local ok, v = pcall(el.Get, el)
-        parts[#parts + 1] = k .. "=" .. (ok and httpService:JSONEncode({ v }) or "?")
+    -- opcao na aba "Configuracoes" da UI: mostrar/esconder o botao flutuante
+    do
+      local st
+      for _, t in ipairs(NW.Tabs or {}) do
+        if t.IsSettings then st = t break end
       end
-      return table.concat(parts, "\n")
-    end
-
-    function W:_loadSaved()
-      if self._loaded then return end
-      self._loaded = true
-      pcall(NW.LoadConfig, NW, AUTOSAVE)
-      self._lastSnap = snapshot()
-      -- a UI nova nao avisa quando uma opcao da propria lib muda (cores, tecla do menu, tamanho...);
-      -- entao a cada 3s comparamos o estado e salvamos se algo mudou
-      task.spawn(function()
-        while self._alive do
-          task.wait(3)
-          local cur = snapshot()
-          if cur ~= self._lastSnap then
-            self._lastSnap = cur
-            pcall(NW.SaveConfig, NW, AUTOSAVE)
-          end
+      if st then
+        local ok, sec = pcall(st.CreateSection, st, "Botão flutuante")
+        if ok and sec then
+          pcall(sec.CreateToggle, sec, {
+            Name = "Mostrar botão flutuante (Grand Menu)", Flag = "gm/floating", CurrentValue = false,
+            Callback = function(v)
+              W._floatingEnabled = v
+              btn.Visible = v
+              queueSave()
+            end,
+          })
         end
-      end)
+      end
     end
 
     function W:SetVisible(v)
       v = v and true or false
       self._visible = v
       pcall(NW.SetState, NW, v and "open" or "hidden")
-      if v then self:_loadSaved() end
+      if v and not self._loaded then
+        self._loaded = true
+        pcall(NW.LoadConfig, NW, "autosave")
+      end
     end
-    -- se o hub falhar no meio da montagem e nunca chamar SetVisible, carrega mesmo assim
-    task.delay(15, function()
-      if W._alive then W:_loadSaved() end
-    end)
     function W:Toggle()
       self:SetVisible(not (NW.State == "open"))
     end
+    btn.Activated:Connect(function() W:Toggle() end)
 
     function W:Notify(n)
       n = n or {}
@@ -397,13 +637,6 @@ do
       local ns = sec.Native
       local name = tostring(o2.Text or o2.Title or kind)
       local flag = (not o2.NoFlag) and o2.Flag or nil
-      if not flag and not o2.NoFlag and (kind == "Toggle" or kind == "Slider" or kind == "Textbox"
-        or kind == "Keybind" or kind == "ColorPicker" or (kind == "Dropdown" and o2.Multi == true)) then
-        local base = "gm/" .. tostring(sec.Sub and sec.Sub.Name or "?") .. "/" .. tostring(sec.Title) .. "/" .. name
-        W._flagN = W._flagN or {}
-        W._flagN[base] = (W._flagN[base] or 0) + 1
-        flag = base .. (W._flagN[base] > 1 and ("#" .. W._flagN[base]) or "")
-      end
       local h = { Kind = kind, Opt = o2, Section = sec }
       local nObjs = #ns.Items
 
@@ -438,13 +671,8 @@ do
             local cb = wrapCb(o2.Callback)
             local dd
             local function deco()
-              h.map = {}
               local t = {}
-              for _, op in ipairs(h.options) do
-                local pl = plain(op)
-                h.map[pl] = op
-                t[#t + 1] = (sel[op] and "[x] " or "[  ] ") .. pl
-              end
+              for _, op in ipairs(h.options) do t[#t + 1] = (sel[op] and "[x] " or "[  ] ") .. op end
               return t
             end
             local function summary()
@@ -464,47 +692,16 @@ do
             dd = ns:CreateDropdown({ Name = name, Options = deco(), CurrentValue = summary(),
               CloseOnSelect = false, Save = false,
               Callback = function(v)
-                local pl = tostring(v):match("^%[[x ]+%]%s*(.*)$") or tostring(v)
-                local opt = h.map and h.map[pl] or pl
+                local opt = tostring(v):match("^%[[x ]+%]%s*(.*)$") or tostring(v)
                 sel[opt] = not sel[opt] or nil
                 h._refreshMulti()
                 cb(h._selected())
               end })
-            h._fireMulti = function() cb(h._selected()) end
-            h._setSel = function(list)
-              for k in pairs(sel) do sel[k] = nil end -- mesma tabela que deco()/summary() usam
-              for _, x in ipairs(type(list) == "table" and list or {}) do sel[tostring(x)] = true end
-            end
-            -- entra na config salva (Save = false acima so impede o registro automatico, que guardaria o texto do resumo)
-            if flag and NW.Elements then
-              NW.Elements[flag] = {
-                Default = {},
-                Get = function() return h._selected() end,
-                Set = function(_, v)
-                  h._setSel(v)
-                  h._refreshMulti()
-                  h._fireMulti()
-                end,
-              }
-            end
             return dd
           end
-          local function remap()
-            h.map = {}
-            local out = {}
-            for _, v in ipairs(h.options) do
-              local pl = plain(v)
-              h.map[pl] = v
-              out[#out + 1] = pl
-            end
-            return out
-          end
-          h._remap = remap
-          local shown = remap()
-          local cur = o2.Default ~= nil and plain(o2.Default) or nil
-          local cb = wrapCb(o2.Callback)
-          return ns:CreateDropdown({ Name = name, Options = shown, CurrentValue = cur, Flag = flag,
-            Save = flag ~= nil, Callback = function(v) cb(h.map[v] or v) end })
+          local cur = o2.Default ~= nil and tostring(o2.Default) or nil
+          return ns:CreateDropdown({ Name = name, Options = h.options, CurrentValue = cur, Flag = flag,
+            Callback = wrapCb(o2.Callback) })
         elseif kind == "Textbox" then
           return ns:CreateInput({ Name = name, Placeholder = o2.Placeholder, CurrentValue = tostring(o2.Default or ""),
             Flag = flag, Callback = wrapCb(o2.Callback) })
@@ -530,29 +727,12 @@ do
       end)
       if not ok then warn("[GrandMenu] falha ao criar " .. kind .. " '" .. name .. "': " .. tostring(obj)) end
       h.El = ok and obj or nil
-      if kind == "Keybind" and h.El then
-        local el = h.El
-        local origSet = el.Set
-        local defKey = toEnumKey(o2.Default)
-        el.Set = function(self2, v, silent)
-          if type(v) == "string" then
-            if v == "None" then
-              if defKey ~= nil then return end -- config sem tecla nao pode apagar a tecla padrao
-              v = nil
-            else
-              v = toEnumKey(v) -- "MouseButton2" etc. viram EnumItem de verdade
-            end
-          end
-          return origSet(self2, v, silent)
-        end
-      end
       local item = ns.Items[nObjs + 1]
       h.Frame = item and item.frame or nil
 
       -- o hub mexe em controle.Label (Text / TextColor3); aqui aponta pro texto da linha
       local function rowText()
         if not h.Frame then return nil end
-        if h.Frame:IsA("TextLabel") then return h.Frame end
         for _, d in ipairs(h.Frame:GetDescendants()) do
           if d:IsA("TextLabel") then return d end
         end
@@ -566,15 +746,6 @@ do
         if tl then pcall(function() tl[k] = v end) end
       end)
       h._rowText = rowText
-      if kind == "Label" then
-        local tl = rowText()
-        if tl then
-          tl.RichText = true
-          if tl.RichText ~= true then tl.Text = plain(h.text) end
-        elseif h.El then
-          pcall(h.El.Set, h.El, plain(h.text))
-        end
-      end
       if kind == "ESPPreview" then h.rot, h.zoom = 1, 1 end
 
       function h:Get()
@@ -582,39 +753,32 @@ do
           local k = self.El and self.El.Key
           return { Key = k or Enum.KeyCode.Unknown, Ctrl = false, Shift = false, Alt = false }
         elseif self.sel then return self._selected() end
-        local val = self.El and self.El.Get and self.El:Get() or nil
-        if self.Kind == "Dropdown" and self.map and val ~= nil then return self.map[val] or val end
-        return val
+        return self.El and self.El.Get and self.El:Get() or nil
       end
-      function h:Set(v, silent)
+      function h:Set(v)
         if not self.El then return end
         if self.sel then
-          self._setSel(v)
+          local sel = {}
+          for _, x in ipairs(type(v) == "table" and v or {}) do sel[tostring(x)] = true end
+          self.sel = sel
           self._refreshMulti()
-          self._fireMulti()
           return
         end
         if self.Kind == "Keybind" then v = toEnumKey(v) end
-        if self.Kind == "Dropdown" and v ~= nil then v = plain(v) end
-        pcall(self.El.Set, self.El, v, silent)
+        pcall(self.El.Set, self.El, v)
       end
       function h:SetOptions(list)
         self.options = {}
         for _, v in ipairs(list or {}) do table.insert(self.options, tostring(v)) end
         if self.sel then self._refreshMulti()
-        elseif self.El and self.El.SetOptions then
-          pcall(self.El.SetOptions, self.El, self._remap and self._remap() or self.options)
-        end
+        elseif self.El and self.El.SetOptions then pcall(self.El.SetOptions, self.El, self.options) end
       end
       function h:SetText(t)
         self.text = tostring(t)
-        local l = self._rowText and self._rowText()
-        if l then
-          l.RichText = true
-          l.Text = self.text
-          if l.RichText ~= true then l.Text = plain(self.text) end
-        elseif self.Kind == "Label" and self.El then
-          pcall(self.El.Set, self.El, plain(self.text))
+        if self.Kind == "Label" and self.El then pcall(self.El.Set, self.El, self.text)
+        else
+          local l = self._rowText and self._rowText()
+          if l then l.Text = self.text end
         end
       end
       function h:SetLoading() end
@@ -634,14 +798,11 @@ do
     local TAB_MERGE = {
       ["Silent Aim"] = "Aimbot / Silent", ["AimBot"] = "Aimbot / Silent",
       ["Utilidades"] = "Carros", ["Carro"] = "Carros",
-      ["Movimento"] = "Player", ["Personagem"] = "Player", ["Mundo"] = "Player",
-      ["Equipamentos"] = "Armas",
+      ["Mundo"] = "Personagem",
     }
     local HIDDEN_SUBS = { ["Configs"] = true, ["Diagnóstico"] = true }
     local HIDDEN_SECTIONS = { ["Necessidades"] = true }
     local tabsByName = {}
-    -- Teleporte: "Ultima morte" fica na mesma coluna, logo abaixo de "Jogadores"
-    local TP_SIDE = { ["Locais"] = "Left", ["Jogadores"] = "Right", ["Última morte"] = "Right" }
 
     -- "secao fantasma": o hub continua criando controles nela, mas nada aparece
     local function makeNullNs()
@@ -655,14 +816,9 @@ do
     local nullTab = { CreateSection = function() return makeNullNs() end }
 
     local function newSection(sub, title)
-      -- Movimento e Personagem agora dividem a aba "Player": evita dois cards com o mesmo nome
-      if sub.Name == "Personagem" and title == "Seu Boneco" then title = "Personagem" end
       local ns
       if HIDDEN_SECTIONS[title] or sub.Tab == nullTab then ns = makeNullNs()
-      else
-        local side = sub.Name == "Teleporte" and TP_SIDE[title] or nil
-        ns = sub.Tab:CreateSection({ Name = tostring(title), Side = side })
-      end
+      else ns = sub.Tab:CreateSection({ Name = tostring(title) }) end
       local sec = { Title = title, Sub = sub, Window = W, Native = ns, Page = sub.Page,
         Frame = ns.Card or makeProxy() }
       for _, kind in ipairs({ "Button", "Toggle", "Slider", "Dropdown", "Textbox", "Keybind",
@@ -705,15 +861,17 @@ do
       W:Notify({ Title = "Aviso", Text = tostring(Lib._terms), Duration = 10 })
     end
 
+    print("[GrandMenu] janela NEWLOC criada")
     table.insert(Lib.Windows, W)
     return W
   end
 
-  genv.__GRANDMENU_V3_LIBRARY = Lib
-  genv.GrandMenuUI = Lib
+  genv.__OIHUB_V3_LIBRARY = Lib
+  genv.OiHubV3 = Lib
 end
 
 do
+  LPH_NO_VIRTUALIZE = LPH_NO_VIRTUALIZE or function(p269) return p269 end
   local localPlayer3 = players.LocalPlayer
   local v495 = getgenv and getgenv() or _G
   local k2 = Enum.KeyCode.K
@@ -727,7 +885,7 @@ do
     v495.__KNWARE_MOBILIDADE_CLEANUP = nil
   end
 
-  local v496 = assert(v495.GrandMenuUI, "Grand Menu nao carregada")
+  local v496 = assert(v495.OiHubV3, "Grand Menu nao carregada")
   local bindableEvent = Instance.new("BindableEvent")
   local v497 = false
 
@@ -752,6 +910,7 @@ do
       "Interface nativa Grand Menu", "Presets e autosave preservados",
       "Novas logos branca e neon",
     },
+    Terms = "Ao injetar o menu, você está ciente do risco de banimento. Não nos responsabilizamos por isso, use com responsabilidade!",
     AutoClose = false,
     OnLoad = function(p270)
       if v497 then
@@ -778,7 +937,7 @@ do
 
   local connect = oiLoader.Gui.Destroying:Connect(f110)
 
-  v495.__GRANDMENU_SINTONIA_LOADER = oiLoader
+  v495.__OIHUB_SINTONIA_LOADER = oiLoader
   v495.__KNWARE_SINTONIA_CLEANUP = f110
 
   local wait2 = bindableEvent.Event:Wait()
@@ -1016,7 +1175,7 @@ do
 
     function v1.f5(p280, p281)
       local v582 = p281 or {}
-      local grandMenuV32 = v495.GrandMenuUI
+      local oiHubV32 = v495.OiHubV3
 
       p280.BackgroundColor3 = color3
       p280.BackgroundTransparency = 0.0255
@@ -1058,7 +1217,7 @@ do
       end
 
       local v583 = { Frame = p280 }
-      local shadow2 = grandMenuV32 and grandMenuV32:CreateShadow(p280)
+      local shadow2 = oiHubV32 and oiHubV32:CreateShadow(p280)
 
       function v583:SetVisible(p282)
         local v584 = p282 == true
@@ -2021,29 +2180,7 @@ do
           v643 = -1
         end
 
-        -- MOBILE: o analogico voa para onde a camera olha (igual ao fly antigo)
-        local v644md = v638.MoveDirection
-
-        if userInputService.TouchEnabled and not userInputService.KeyboardEnabled
-          and v644md.Magnitude > 0 then
-          local v644cam = workspace.CurrentCamera
-
-          if v644cam then
-            local v644look = v644cam.CFrame.LookVector
-            local v644flat = Vector3.new(v644look.X, 0, v644look.Z)
-            local v644hz = Vector3.new(v644md.X, 0, v644md.Z)
-
-            if v644flat.Magnitude > 0.01 and v644hz.Magnitude > 0.01 then
-              v644flat = v644flat.Unit
-              v644hz = v644hz.Unit * math.min(1, v644md.Magnitude)
-              local v644fwd = v644hz:Dot(v644flat)
-              local v644side = v644hz - v644flat * v644fwd
-              v644md = v644look * v644fwd + v644side
-            end
-          end
-        end
-
-        local v644 = v644md + Vector3.new(0, v643, 0)
+        local v644 = v638.MoveDirection + Vector3.new(0, v643, 0)
 
         if v644.Magnitude <= 0 then
           if v1.f9() then
@@ -2838,7 +2975,7 @@ do
           or table.find(knwareSINTONIASTAFFUSERIDS, p325.UserId) ~= nil
       end
 
-      local v709 = function(p326)
+      local v709 = LPH_NO_VIRTUALIZE(function(p326)
         local v710 = v502.relationships[p326]
 
         if v710 then
@@ -2857,7 +2994,7 @@ do
           v502.relationships[p326] = v711
           return v711
         end
-      end
+      end)
 
       function f120(p327)
         if p327 == localPlayer3 or p327.Parent ~= players then
@@ -2920,7 +3057,7 @@ do
 
       v526 = v709
 
-      v527 = function(p328)
+      v527 = LPH_NO_VIRTUALIZE(function(p328)
         local v721 = v526(p328)
 
         if not v721.ready and not v721.checking then
@@ -2928,7 +3065,7 @@ do
         end
 
         return v721
-      end
+      end)
 
       function v524.Protected(p329)
         local v722 = v527(p329)
@@ -2948,14 +3085,14 @@ do
         return false
       end
 
-      v524.Admin = function(p330)
+      v524.Admin = LPH_NO_VIRTUALIZE(function(p330)
         local v723 = v527(p330)
         return v723.ready and v723.admin
-      end
+      end)
     end
 
     do
-      v524.Appearance = function(p331)
+      v524.Appearance = LPH_NO_VIRTUALIZE(function(p331)
         local v724 = v527(p331)
 
         if v724.ready and v503.adminCheck and v724.admin then
@@ -2967,7 +3104,7 @@ do
         end
 
         return color9, ""
-      end
+      end)
 
       local function f164(p332)
         if p332 == localPlayer3 then
@@ -3088,7 +3225,7 @@ do
 
       v528 = setmetatable({}, { __mode = "k" })
 
-      v529 = function(p337, p338, p339)
+      v529 = LPH_NO_VIRTUALIZE(function(p337, p338, p339)
         local v731 = v528[p337]
 
         if not v731 then
@@ -3100,7 +3237,7 @@ do
           v731[p338] = p339
           p337[p338] = p339
         end
-      end
+      end)
     end
 
     do
@@ -3154,15 +3291,15 @@ do
         { 5, 6 }, { 5, 7 }, { 6, 8 }, { 7, 8 },
       }
 
-      v534 = function(p341, p342, p343)
+      v534 = LPH_NO_VIRTUALIZE(function(p341, p342, p343)
         if p341 <= 0 or p342 - p341 > p343 then
           return p342 + p343
         end
 
         return p341 + p343
-      end
+      end)
 
-      v535 = function(p344)
+      v535 = LPH_NO_VIRTUALIZE(function(p344)
         local v734 = {
           player = p344,
           box = v502.withBoxOutline(v1.f38("Square")),
@@ -3196,9 +3333,9 @@ do
 
         v503.bundles[p344] = v734
         return v734
-      end
+      end)
 
-      v536 = function(p345)
+      v536 = LPH_NO_VIRTUALIZE(function(p345)
         if p345.box then
           v529(p345.box, "Visible", false)
         end
@@ -3234,17 +3371,17 @@ do
         for index81, value101 in ipairs(p345.box3dLines) do
           v529(value101, "Visible", false)
         end
-      end
+      end)
 
-      local v735 = function(p346)
+      local v735 = LPH_NO_VIRTUALIZE(function(p346)
         v536(p346)
 
         if p346.highlight then
           p346.highlight.Enabled = false
         end
-      end
+      end)
 
-      v537 = function(p347)
+      v537 = LPH_NO_VIRTUALIZE(function(p347)
         if not p347 then
           return
         else
@@ -3277,20 +3414,20 @@ do
 
           return
         end
-      end
+      end)
 
-      v538 = function()
+      v538 = LPH_NO_VIRTUALIZE(function()
         for key22, value104 in pairs(v503.bundles) do
           v735(value104)
         end
-      end
+      end)
 
-      v539 = function(p349, p350)
+      v539 = LPH_NO_VIRTUALIZE(function(p349, p350)
         local v736, v737 = p349:WorldToViewportPoint(p350)
         return Vector2.new(math.floor(v736.X + 0.5), math.floor(v736.Y + 0.5)), v737, v736.Z
-      end
+      end)
 
-      v540 = function(p351)
+      v540 = LPH_NO_VIRTUALIZE(function(p351)
         if p351.tracer then
           return p351.tracer
         end
@@ -3306,9 +3443,9 @@ do
         end
 
         return p351.tracer
-      end
+      end)
 
-      v541 = function(p352)
+      v541 = LPH_NO_VIRTUALIZE(function(p352)
         if p352.arrow then
           return p352.arrow
         end
@@ -3324,9 +3461,9 @@ do
         end
 
         return p352.arrow
-      end
+      end)
 
-      v542 = function(p353)
+      v542 = LPH_NO_VIRTUALIZE(function(p353)
         if #p353.box3dLines > 0 then
           return p353.box3dLines
         end
@@ -3342,11 +3479,11 @@ do
         end
 
         return p353.box3dLines
-      end
+      end)
 
-      v543 = function(p354, p355) return nil end
+      v543 = LPH_NO_VIRTUALIZE(function(p354, p355) return nil end)
 
-      v544 = function(p356, p357, p358, p359)
+      v544 = LPH_NO_VIRTUALIZE(function(p356, p357, p358, p359)
         local v738 = v541(p356)
 
         if not v738 then
@@ -3379,9 +3516,9 @@ do
 
           return
         end
-      end
+      end)
 
-      v545 = function(p360, p361, p362, p363)
+      v545 = LPH_NO_VIRTUALIZE(function(p360, p361, p362, p363)
         if p360.character == p361 and p360.humanoid == p362 and p360.root == p363 then
           return
         end
@@ -3404,9 +3541,9 @@ do
             p361:FindFirstChild(value106[1]), p361:FindFirstChild(value106[2]),
           })
         end
-      end
+      end)
 
-      v546 = function(p364)
+      v546 = LPH_NO_VIRTUALIZE(function(p364)
         local team = p364.Team
         local name3 = team and team.Name or nil
 
@@ -3415,15 +3552,15 @@ do
         end
 
         return name3
-      end
+      end)
 
-      v547 = function(p365)
+      v547 = LPH_NO_VIRTUALIZE(function(p365)
         local team2 = p365.Team
         local v742, v743 = pcall(function() return team2.TeamColor.Color end)
         return v742 and v743 or Color3.fromRGB(255, 255, 255)
-      end
+      end)
 
-      v548 = function(p366, p367)
+      v548 = LPH_NO_VIRTUALIZE(function(p366, p367)
         local v744, relationshipLabel = v524.Appearance(p366)
         p367.relationshipLabel = relationshipLabel
 
@@ -3473,9 +3610,9 @@ do
             value108.Color = v744
           end
         end
-      end
+      end)
 
-      v549 = function(p368, p369, p370, p371, p372)
+      v549 = LPH_NO_VIRTUALIZE(function(p368, p369, p370, p371, p372)
         local character9 = p368.Character
         local humanoid2 = character9 and character9:FindFirstChildOfClass("Humanoid")
 
@@ -3838,7 +3975,7 @@ do
             end
           end
         end
-      end
+      end)
     end
 
     do
@@ -3856,7 +3993,7 @@ do
       v550 = false
       local renderStepped = runService.RenderStepped
 
-      v1.f2(renderStepped:Connect(function()
+      v1.f2(renderStepped:Connect(LPH_NO_VIRTUALIZE(function()
         if not v503.espEnabled then
           if v550 then
             v538()
@@ -3915,7 +4052,7 @@ do
             return
           end
         end
-      end))
+      end)))
 
       v551 = nil
 
@@ -5018,11 +5155,11 @@ do
         end
       end
 
-      local grandmenuSINTONIAWINDOW2 = v495.__GRANDMENU_SINTONIA_WINDOW
+      local oihubSINTONIAWINDOW2 = v495.__OIHUB_SINTONIA_WINDOW
 
       if not v885 then
-        if grandmenuSINTONIAWINDOW2 then
-          pcall(grandmenuSINTONIAWINDOW2.Notify, grandmenuSINTONIAWINDOW2, {
+        if oihubSINTONIAWINDOW2 then
+          pcall(oihubSINTONIAWINDOW2.Notify, oihubSINTONIAWINDOW2, {
             Title = "Partes de Arma",
             Text = "Prompt de Rotas Ilegais nao carregou. Chegue perto da base do seu time e ligue o farm de novo.",
           })
@@ -5126,10 +5263,10 @@ do
                 v887 = 0
                 v502.iniciarRotaPartes()
               elseif v887 >= 4 then
-                local grandmenuSINTONIAWINDOW3 = v495.__GRANDMENU_SINTONIA_WINDOW
+                local oihubSINTONIAWINDOW3 = v495.__OIHUB_SINTONIA_WINDOW
 
-                if grandmenuSINTONIAWINDOW3 then
-                  pcall(grandmenuSINTONIAWINDOW3.Notify, grandmenuSINTONIAWINDOW3, {
+                if oihubSINTONIAWINDOW3 then
+                  pcall(oihubSINTONIAWINDOW3.Notify, oihubSINTONIAWINDOW3, {
                     Title = "Partes de Arma",
                     Text = "Nenhuma peca coletada em 4 pontos seguidos. Inicie a rota 'Farm de Partes de Arma' no prompt Rotas da base da sua familia e tente de novo.",
                   })
@@ -5943,26 +6080,26 @@ do
       return { nome = p427.Name, valor = f157(config, "Valor") }
     end
 
-    v499 = function(p428)
+    v499 = LPH_NO_VIRTUALIZE(function(p428)
       return p428.PrimaryPart or p428:FindFirstChild("DriveSeat", true)
         or p428:FindFirstChildWhichIsA("BasePart", true)
-    end
+    end)
 
-    v571 = function(p429)
+    v571 = LPH_NO_VIRTUALIZE(function(p429)
       return (tostring(math.floor(p429 + 0.5)):reverse():gsub("(%d%d%d)", "%1."):reverse():gsub(
         "^%.", ""
       ))
-    end
+    end)
 
-    v572 = function(p430)
+    v572 = LPH_NO_VIRTUALIZE(function(p430)
       return tostring(p430):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"):gsub(
         "\"", "&quot;"
       ):gsub(
         "'", "&apos;"
       )
-    end
+    end)
 
-    v500 = function(p431)
+    v500 = LPH_NO_VIRTUALIZE(function(p431)
       local findFirstChild12 = p431:FindFirstChild("DriveSeat", true)
         or p431:FindFirstChildWhichIsA("VehicleSeat", true)
 
@@ -5975,9 +6112,9 @@ do
         or nil
 
       return getPlayerFromCharacter and getPlayerFromCharacter.Name or "Desocupado", getPlayerFromCharacter ~= nil
-    end
+    end)
 
-    v501 = function(p432, p433, p434)
+    v501 = LPH_NO_VIRTUALIZE(function(p432, p433, p434)
       local v943, v944, v945 = pcall(function() return p432:GetBoundingBox() end)
       local v946
 
@@ -6001,7 +6138,7 @@ do
         p433.gui.StudsOffsetWorldSpace = v946 - p434.Position
         return
       end
-    end
+    end)
 
     function f137(p435)
       local v952 = v570.bundles[p435]
@@ -6021,7 +6158,7 @@ do
       v570.bundles[p435] = nil
     end
 
-    v573 = function()
+    v573 = LPH_NO_VIRTUALIZE(function()
       for key31, value143 in pairs(v570.bundles) do
         if value143.highlight then
           value143.highlight.Enabled = false
@@ -6031,9 +6168,9 @@ do
           value143.gui.Enabled = false
         end
       end
-    end
+    end)
 
-    v574 = function()
+    v574 = LPH_NO_VIRTUALIZE(function()
       if not v503.bestCarsEspEnabled then
         v573()
         return
@@ -6095,7 +6232,7 @@ do
           return
         end
       end
-    end
+    end)
 
     function v502.ativarBestCarsEsp()
       f136()
@@ -6118,7 +6255,7 @@ do
     do
       local renderStepped5 = runService.RenderStepped
 
-      v1.f2(renderStepped5:Connect(function()
+      v1.f2(renderStepped5:Connect(LPH_NO_VIRTUALIZE(function()
         local v963 = os.clock()
 
         if v963 < v570.proximaAtualizacao then
@@ -6127,7 +6264,7 @@ do
 
         v570.proximaAtualizacao = v963 + 0.1
         pcall(v574)
-      end))
+      end)))
 
       v575 = { bundles = {}, proxima = 0 }
       color18 = Color3.fromRGB(70, 190, 120)
@@ -6347,14 +6484,14 @@ Dono: %s
         pcall(f140)
       end))
 
-      grandMenuV3 = v495.GrandMenuUI
+      oiHubV3 = v495.OiHubV3
       v576 = nil
 
       local v979, v980 = xpcall(function()
-        local grandMenuV33 = v495.GrandMenuUI
+        local oiHubV33 = v495.OiHubV3
 
         local getZoom, getRotationSpeed, f166, f167, f168, f169, f170, f171, f172, f173,
-          addSection2, f174, f175, addLabel, f176, f177, f178, grandmenuV3LIBRARY2, f179, f180,
+          addSection2, f174, f175, addLabel, f176, f177, f178, oihubV3LIBRARY2, f179, f180,
           f181, f182, f183, f184, f185, f186, f187, f188, f189, f190, f191, f192, v981, v982,
           v983, v984, v985, f193, f194, f195, f196, f197, f198, f199, f200, f201, f202, f203,
           f204, f205, f206, f207, f208, f209, f210, f211, f212, oiWindow, v986, v987, v988,
@@ -6368,13 +6505,13 @@ Dono: %s
           floatingRepair, v1021, floatingSteal, v1022, f240, superFreioBotao, textButton, v1023,
           addSection3, f241, addLabel3, f242, addTextbox2, addDropdown6, f243
 
-        if grandMenuV33 then
+        if oiHubV33 then
           local v1109, v1110, atividades, addSection17, coletaItensHUD, textLabel4,
             addSection22, color22, roubosHUD, cabecalho, addSection23, locais2, v1157,
             teleportLocaisHUD, textLabel9, trabalhoECompras, addSection28, addSection29,
             textLabel11, ajustes
 
-          grandMenuV33.Config.Folder = "GrandMenu/sintonia"
+          oiHubV33.Config.Folder = "OiHub/sintonia"
 
           function f183()
             return localPlayer3.Team and localPlayer3.Team.Name or nil
@@ -7353,15 +7490,15 @@ Dono: %s
                                         end
                                       end
 
-                                      oiWindow = grandMenuV33:CreateWindow({
+                                      oiWindow = oiHubV33:CreateWindow({
                                         Id = "SintoniaOi",
                                         Title = "Oi",
                                         Accent = "Hub",
                                         Subtitle = "Sintonia",
                                         Width = 1000,
                                         Height = 470,
-                                        PersistenceName = "GrandMenu/configs/v2/sintonia/Sintonia V2",
-                                        LegacyConfigPath = "GrandMenu/configs/v2/sintonia/Default",
+                                        PersistenceName = "OiHub/configs/v2/sintonia/Sintonia V2",
+                                        LegacyConfigPath = "OiHub/configs/v2/sintonia/Default",
                                         MenuKeybind = false,
                                       })
 
@@ -7482,21 +7619,21 @@ Dono: %s
                                       f250(v986, v1.f1("walkSpeedKeybind", addSection4:AddKeybind({
                                         Flag = "walkSpeedKeybind",
                                         Text = "Tecla",
-                                        Default = nil, -- sem tecla padrao: so existe se o usuario escolher
+                                        Default = v503.walkSpeedKeybind,
                                         OnChanged = function(value160)
                                           v503.walkSpeedKeybind = value160.Key
                                         end,
                                         Callback = function() v986:Set(not v986:Get()) end,
                                       })))
 
-                                      local addSection5 = movimento:AddSection("Inf Jump", {
+                                      local addSection5 = movimento:AddSection("Jumppower", {
                                         Column = 1,
-                                        LegacyScope = "Geral/Inf Jump",
+                                        LegacyScope = "Geral/Jumppower",
                                       })
 
                                       v1.f1("spoofJumpEnabled", addSection5:AddToggle({
                                         Flag = "spoofJumpEnabled",
-                                        Text = "Inf Jumpp",
+                                        Text = "JumpPower",
                                         Default = v503.spoofJumpEnabled,
                                         Callback = function(value161)
                                           v503.spoofJumpEnabled = value161
@@ -7522,9 +7659,9 @@ Dono: %s
                                         end,
                                       }))
 
-                                      local addSection6 = movimento:AddSection("Fly", {
+                                      local addSection6 = movimento:AddSection("Seu Boneco", {
                                         Column = 2,
-                                        LegacyScope = "Geral/Fly",
+                                        LegacyScope = "Geral/Seu Boneco",
                                       })
 
                                       v987 = v1.f1("noclipEnabled", addSection6:AddToggle({
@@ -7540,7 +7677,7 @@ Dono: %s
                                       f250(v987, v1.f1("noclipKeybind", addSection6:AddKeybind({
                                         Flag = "noclipKeybind",
                                         Text = "Tecla Noclip",
-                                        Default = nil, -- sem tecla padrao: so existe se o usuario escolher
+                                        Default = v503.noclipKeybind,
                                         OnChanged = function(value164)
                                           v503.noclipKeybind = value164.Key
                                         end,
@@ -7666,7 +7803,7 @@ Dono: %s
                   p496.Label.Text = text4
                 end
 
-                pcall(oiWindow.Notify, oiWindow, { Title = "Grand Menu", Text = text4 })
+                pcall(oiWindow.Notify, oiWindow, { Title = "Sintonia", Text = text4 })
               end
 
               local v1114 = v990 or v982
@@ -7828,7 +7965,7 @@ Dono: %s
 
           do
             function f216(p498)
-              oiWindow:Notify({ Title = "Grand Menu", Text = tostring(p498) })
+              oiWindow:Notify({ Title = "Sintonia", Text = tostring(p498) })
             end
 
             if not v502.placeMatched then
@@ -7977,6 +8114,17 @@ Dono: %s
             local addSection11 = esp:AddSection("ESP", { Column = 1, LegacyScope = "ESP/ESP" })
 
             
+
+            
+
+            
+
+        
+
+            
+
+           
+
             v994 = {
               "box", "box3d", "name", "distance", "heldItem", "skeleton", "highlight", "tracer",
               "arrow", "teamTag",
@@ -8009,7 +8157,7 @@ Dono: %s
                 end
 
                 if not f217() then
-                 
+                  f216("ESP ligado, mas nenhum visual marcado. Escolha Chams, Caixa 2D ou Nome logo abaixo.")
                 end
               end,
             }))
@@ -8126,7 +8274,7 @@ Dono: %s
 
             v995 = v1.f1("silentAimEnabled", addSection13:AddToggle({
               Flag = "silentAimEnabled",
-              Text = "Silent Aim",
+              Text = "Silent Aim (cabeca)",
               Default = v503.silentAimEnabled,
               Callback = function(value191)
                 v503.silentAimEnabled = value191
@@ -8141,7 +8289,7 @@ Dono: %s
 
             v1.f1("silentAimHitChance", addSection13:AddSlider({
               Flag = "silentAimHitChance",
-              Text = "Taxa de acerto",
+              Text = "Taxa de acerto (%)",
               Min = 0,
               Max = 100,
               Default = v503.silentAimHitChance,
@@ -8150,7 +8298,7 @@ Dono: %s
 
             v1.f1("silentAimBodyPart", addSection13:AddDropdown({
               Flag = "silentAimBodyPart",
-              Text = "Alvo",
+              Text = "Parte do corpo",
               Options = { "Cabeca", "Tronco", "Bracos", "Pernas" },
               Default = v503.silentAimBodyPart,
               Callback = function(value193) v503.silentAimBodyPart = value193 end,
@@ -8162,7 +8310,7 @@ Dono: %s
 
             v1.f1("silentAimWallbang", addSection13:AddToggle({
               Flag = "silentAimWallbang",
-              Text = "Varar parede",
+              Text = "Atravessar parede",
               Tooltip = "Ligado: o silent aim acerta mesmo com parede/objeto no caminho. Desligado: so mira em quem esta visivel.",
               Default = false,
               Callback = function(value194) v503.silentAimVisibleOnly = not value194 end,
@@ -8177,7 +8325,7 @@ Dono: %s
 
             v1.f1("adminCheck", addSection13:AddToggle({
               Flag = "adminCheck",
-              Text = "Staff Check",
+              Text = "Admin / Staff Check",
               Default = v503.adminCheck,
               Callback = function(value196) v503.adminCheck = value196 end,
             }))
@@ -8284,7 +8432,7 @@ Dono: %s
 
             v1.f1("aimbotBodyPart", addSection14:AddDropdown({
               Flag = "aimbotBodyPart",
-              Text = "Alvo",
+              Text = "Parte do corpo",
               Options = { "Cabeca", "Tronco", "Bracos", "Pernas" },
               Default = v503.aimbotBodyPart,
               Callback = function(value208) v503.aimbotBodyPart = value208 end,
@@ -8462,7 +8610,7 @@ Dono: %s
 
             v1.f1("armaNoRecoil", addSection19:AddToggle({
               Flag = "armaNoRecoil",
-              Text = "No recoil",
+              Text = "Sem recoil / tremor de camera",
               Tooltip = "Desliga o coice que gira a camera a cada tiro.",
               Default = v503.armaNoRecoil,
               Callback = function(value217) v503.armaNoRecoil = value217 end,
@@ -8534,7 +8682,7 @@ Dono: %s
 
             v1.f1("armaBurstOn", addSection20:AddToggle({
               Flag = "armaBurstOn",
-              Text = "Rapid Fire",
+              Text = "Rajada",
               Default = v503.armaBurstOn,
               Callback = function(value225) v503.armaBurstOn = value225 end,
             }))
@@ -8560,14 +8708,14 @@ Dono: %s
 
             v1.f1("armaShotgunOn", addSection20:AddToggle({
               Flag = "armaShotgunOn",
-              Text = "Escopeta (varias balas)",
+              Text = "Escopeta (varios projeteis)",
               Default = v503.armaShotgunOn,
               Callback = function(value228) v503.armaShotgunOn = value228 end,
             }))
 
             v1.f1("armaPellets", addSection20:AddSlider({
               Flag = "armaPellets",
-              Text = "Balas por tiro",
+              Text = "Projeteis por tiro",
               Min = 1,
               Max = 20,
               Default = v503.armaPellets,
@@ -8598,7 +8746,7 @@ Dono: %s
 
             v1.f1("armaInfAmmo", addSection21:AddToggle({
               Flag = "armaInfAmmo",
-              Text = "Municao Infinita",
+              Text = "Pente infinito",
               Tooltip = "O pente nunca esvazia: volta a ficar cheio a cada tiro, sem recarregar.",
               Default = v503.armaInfAmmo,
               Callback = function(value232) v503.armaInfAmmo = value232 end,
@@ -8701,6 +8849,16 @@ Dono: %s
           do
             v1.f4(coletaItensHUD, textLabel4)
 
+            v1.f1("coletaHudEnabled", addSection17:AddToggle({
+              Flag = "coletaHudEnabled",
+              Text = "Mostrar HUD de itens",
+              Tooltip = "Lista flutuante dos itens dropados com teleporte rapido.",
+              Default = v503.coletaHudEnabled,
+              Callback = function(value235)
+                v503.coletaHudEnabled = value235
+                v999:SetVisible(value235)
+              end,
+            }))
 
             addDropdown4 = addSection17:AddDropdown({
               Text = "Item mais proximo",
@@ -8739,15 +8897,12 @@ Dono: %s
                 v1141[1] = "(nenhum item por perto)"
               end
 
-              addDropdown4:SetVisible(true)
               addDropdown4:SetOptions(v1141, true)
 
               if v1142 then
                 addDropdown4:Set(v1142)
               else
-                -- item sumiu (ja coletado): limpa a selecao antiga em vez de deixar o nome velho na tela
                 item = nil
-                addDropdown4:Set(#v1140 == 0 and "(nenhum item por perto)" or nil, true)
               end
 
               for index134, value238 in ipairs(scrollingFrame:GetChildren()) do
@@ -9213,6 +9368,16 @@ Dono: %s
 
             policiais0 = nil
 
+            v1.f1("roubosHudEnabled", addSection22:AddToggle({
+              Flag = "roubosHudEnabled",
+              Text = "Mostrar HUD de roubos",
+              Tooltip = "Painel flutuante na tela. A lista aqui na caixa atualiza de qualquer jeito.",
+              Default = v503.roubosHudEnabled,
+              Callback = function(value250)
+                v503.roubosHudEnabled = value250
+                v1007:SetVisible(value250)
+              end,
+            }))
 
             policiais0 = addSection22:AddLabel("Policiais: 0")
           end
@@ -9296,7 +9461,7 @@ Dono: %s
             teleportLogoWhite.Position = UDim2.new(1, -12, 0, 20)
             teleportLogoWhite.Size = UDim2.fromOffset(22, 22)
             teleportLogoWhite.BackgroundTransparency = 1
-            teleportLogoWhite.Image = grandMenuV3.Logo or ""
+            teleportLogoWhite.Image = oiHubV3.Logo or ""
             teleportLogoWhite.ImageColor3 = Color3.new(1, 1, 1)
             teleportLogoWhite.ScaleType = Enum.ScaleType.Fit
             teleportLogoWhite.ZIndex = 51
@@ -9326,6 +9491,16 @@ Dono: %s
 
             v1.f4(teleportLocaisHUD, textLabel9)
 
+            v1.f1("teleportHudEnabled", addSection23:AddToggle({
+              Flag = "teleportHudEnabled",
+              Text = "Mostrar HUD de teleports",
+              Tooltip = "Lista flutuante dos locais do GPS com teleporte rapido.",
+              Default = v503.teleportHudEnabled,
+              Callback = function(value251)
+                v503.teleportHudEnabled = value251
+                v1010:SetVisible(value251)
+              end,
+            }))
 
             if locais2 then
               for index143, value252 in ipairs(locais2:GetChildren()) do
@@ -9423,7 +9598,7 @@ Dono: %s
                 uiCorner11.CornerRadius = UDim.new(0, 5)
                 uiCorner11.Parent = textButton4
 
-                grandMenuV3:CreateNeonGlow(textButton4, 5)
+                oiHubV3:CreateNeonGlow(textButton4, 5)
                 textButton4.Activated:Connect(function() f229(posicao) end)
               end
             end
@@ -10239,6 +10414,21 @@ Dono: %s
               LegacyScope = "Veículo/Veículo",
             })
 
+            v1.f1("durabilidadeHudEnabled", addSection28:AddToggle({
+              Flag = "durabilidadeHudEnabled",
+              Text = "Durabilidade (HUD)",
+              Default = v503.durabilidadeHudEnabled,
+              Tooltip = "Mostra a durabilidade do carro em que voce senta, em tempo real. Arraste o HUD para reposicionar.",
+              Callback = function(value267)
+                v503.durabilidadeHudEnabled = value267
+
+                if value267 then
+                  pcall(v502.ativarDurabilidade)
+                else
+                  pcall(v502.desativarDurabilidade)
+                end
+              end,
+            }))
 
             v1019 = false
 
@@ -10349,7 +10539,7 @@ Dono: %s
             end
           end
 
-          addSection28:AddButton({ Text = "Consertar carro", Callback = f239 })
+          addSection28:AddButton({ Text = "Reparar carro", Callback = f239 })
 
           floatingRepair = Instance.new("TextButton")
           floatingRepair.Name = "FloatingRepair"
@@ -10366,7 +10556,7 @@ Dono: %s
             floatingRepair.TextSize = 14
             floatingRepair.Font = Enum.Font.GothamMedium
             floatingRepair.ZIndex = 50
-            floatingRepair.Visible = false
+            floatingRepair.Visible = v503.floatingRepairEnabled
             floatingRepair.Parent = oiWindow.FloatingButton.Parent
 
             local uiCorner12 = Instance.new("UICorner")
@@ -10458,6 +10648,16 @@ Dono: %s
               end
             end))
 
+            v1.f1("floatingRepairEnabled", addSection28:AddToggle({
+              Flag = "floatingRepairEnabled",
+              Text = "Botão flutuante de reparar",
+              Default = v503.floatingRepairEnabled,
+              Tooltip = "Mostra um botão 'Reparar carro' arrastável fora do menu.",
+              Callback = function(value269)
+                v503.floatingRepairEnabled = value269
+                floatingRepair.Visible = value269
+              end,
+            }))
 
             floatingSteal = Instance.new("TextButton")
             floatingSteal.Name = "FloatingSteal"
@@ -10474,7 +10674,7 @@ Dono: %s
           floatingSteal.TextSize = 14
           floatingSteal.Font = Enum.Font.GothamMedium
           floatingSteal.ZIndex = 50
-          floatingSteal.Visible = false
+          floatingSteal.Visible = v503.floatingStealEnabled
 
           do
             floatingSteal.Parent = oiWindow.FloatingButton.Parent
@@ -10596,15 +10796,16 @@ Dono: %s
               end)
             end))
 
-            addSection28:AddButton({
-              Text = "Roubar carro",
-              Callback = function()
-                task.spawn(function()
-                  f240()
-                  f177("/roubar")
-                end)
+            v1.f1("floatingStealEnabled", addSection28:AddToggle({
+              Flag = "floatingStealEnabled",
+              Text = "Botão flutuante roubar",
+              Default = v503.floatingStealEnabled,
+              Tooltip = "Mostra um botão 'Roubar carro' arrastável que envia /roubar.",
+              Callback = function(value271)
+                v503.floatingStealEnabled = value271
+                floatingSteal.Visible = value271
               end,
-            })
+            }))
 
             v1.f1("autoCintoEnabled", addSection28:AddToggle({
               Flag = "autoCintoEnabled",
@@ -10798,6 +10999,13 @@ Dono: %s
               v1023:SetVisible(p545)
             end
 
+            v1.f1("superFreioBotao", addSection29:AddToggle({
+              Flag = "superFreioBotao",
+              Text = "Botão flutuante do super freio",
+              Default = v503.superFreioBotao,
+              Tooltip = "Mostra um botao na tela: segure para frear o carro. Arraste pela alca \"Freio\" para mover.",
+              Callback = f258,
+            }))
 
             f258(v503.superFreioBotao)
           end
@@ -10950,9 +11158,9 @@ Dono: %s
               end,
             })
 
-            addSection3 = v1110.Jogador.SubPagesByName.Mundo:AddSection("Jogo", {
+            addSection3 = v1110.Jogador.SubPagesByName.Mundo:AddSection("Mundo", {
               Column = 1,
-              LegacyScope = "Universal/Jogo",
+              LegacyScope = "Universal/Mundo",
             })
 
             local function f259(p546, text6, tooltip)
@@ -11014,10 +11222,10 @@ Dono: %s
           end
 
           do
-            grandmenuV3LIBRARY2 = v495.__GRANDMENU_V3_LIBRARY or grandMenuV33
+            oihubV3LIBRARY2 = v495.__OIHUB_V3_LIBRARY or oiHubV33
 
             function f241()
-              local watermark = grandmenuV3LIBRARY2._Watermark
+              local watermark = oihubV3LIBRARY2._Watermark
 
               if watermark then
                 watermark.Enabled = v503.watermarkEnabled
@@ -11093,7 +11301,7 @@ Dono: %s
               LegacyScope = "Config/Configs",
             })
 
-            if not grandMenuV33.Config.isSupported() then
+            if not oiHubV33.Config.isSupported() then
               addSection32:AddLabel("Seu executor nao expoe filesystem (writefile/readfile), entao salvar configs nao esta disponivel.")
             else
               function f181(p547)
@@ -11179,11 +11387,11 @@ Dono: %s
               addDropdown6 = addSection32:AddDropdown({
                 NoFlag = true,
                 Text = "Configs salvas",
-                Options = grandMenuV33.Config.list(),
+                Options = oiHubV33.Config.list(),
               })
 
               function f243(p550)
-                addDropdown6:SetOptions(grandMenuV33.Config.list(), true)
+                addDropdown6:SetOptions(oiHubV33.Config.list(), true)
 
                 if p550 then
                   addDropdown6:Set(p550)
@@ -11199,7 +11407,7 @@ Dono: %s
                     "%s+$", ""
                   )
 
-                  local v1235, v1236 = grandMenuV33.Config.save(gsub, f182())
+                  local v1235, v1236 = oiHubV33.Config.save(gsub, f182())
 
                   if v1235 then
                     f243(gsub)
@@ -11233,7 +11441,7 @@ Dono: %s
 
                     return
                   else
-                    local v1237, v1238 = grandMenuV33.Config.load(get4)
+                    local v1237, v1238 = oiHubV33.Config.load(get4)
 
                     if v1237 then
                       f180(v1237)
@@ -11270,7 +11478,7 @@ Dono: %s
 
                     return
                   else
-                    local v1239, v1240 = grandMenuV33.Config.save(get5, f182())
+                    local v1239, v1240 = oiHubV33.Config.save(get5, f182())
 
                     if v1239 then
                       oiWindow:Notify({
@@ -11305,7 +11513,7 @@ Dono: %s
 
                     return
                   else
-                    local v1241, v1242 = grandMenuV33.Config.delete(get6)
+                    local v1241, v1242 = oiHubV33.Config.delete(get6)
 
                     if v1241 then
                       f243()
@@ -11338,12 +11546,12 @@ Dono: %s
 
           v1109()
 
-          v495.__GRANDMENU_SINTONIA_WINDOW = oiWindow
-          v495.__GRANDMENU_SINTONIA_CONTROLS = v504
+          v495.__OIHUB_SINTONIA_WINDOW = oiWindow
+          v495.__OIHUB_SINTONIA_CONTROLS = v504
         end
       end, debug.traceback)
 
-      v495.__GRANDMENU_SINTONIA_V3_UI_ERROR = v979 and nil or v980
+      v495.__OIHUB_SINTONIA_V3_UI_ERROR = v979 and nil or v980
 
       if not v979 then
         warn(v980)
@@ -11374,10 +11582,10 @@ Dono: %s
         v495.__KNWARE_SINTONIA_RUNTIME = nil
 
         pcall(function()
-          local grandmenuSINTONIALOADER = v495.__GRANDMENU_SINTONIA_LOADER
+          local oihubSINTONIALOADER = v495.__OIHUB_SINTONIA_LOADER
 
-          if grandmenuSINTONIALOADER then
-            grandmenuSINTONIALOADER:Close()
+          if oihubSINTONIALOADER then
+            oihubSINTONIALOADER:Close()
           end
 
           if v576 then
@@ -11511,4 +11719,4 @@ Dono: %s
       return true
     end
   end
-end
+ends
