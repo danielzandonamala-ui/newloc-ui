@@ -881,6 +881,9 @@ do
       aimbotIgnorePlayers = {},
       perfectLockpick = false,
       roubosHudEnabled = false,
+      coletaHudEnabled = false,
+      autoColeta = false,
+      autoColetaTipos = {},
       teleportHudEnabled = false,
       bestWeaponEnabled = false,
       itemTeleportSpeed = 65,
@@ -6350,14 +6353,15 @@ Dono: %s
       local v979, v980 = xpcall(function()
         local grandMenuV33 = v495.GrandMenuUI
 
-        local getZoom, getRotationSpeed, f167, f168, f169, f170, f171, f172, f173,
+        local getZoom, getRotationSpeed, f166, f167, f168, f169, f170, f171, f172, f173,
           addSection2, f174, f175, addLabel, f176, f177, f178, grandmenuV3LIBRARY2, f179, f180,
           f181, f182, f183, f184, f185, f186, f187, f188, f189, f190, f191, f192, v981, v982,
           v983, v984, v985, f193, f194, f195, f196, f197, f198, f199, f200, f201, f202, f203,
           f204, f205, f206, f207, f208, f209, f210, f211, f212, oiWindow, v986, v987, v988,
           v989, v990, f213, f214, f215, v991, f216, v992, v993, addESPPreview, addSlider,
           addSlider2, v994, f217, v995, f218, f219, f220, addDropdown2, addDropdown3, f221,
-          v996, f222, v997, color21, dc5050, f226, v1007,
+          v996, f222, v997, v998, item, addDropdown4, scrollingFrame, v999, f223, v1000, v1001,
+          f224, v1002, f225, v1003, v1004, v1005, v1006, color21, dc5050, f226, v1007,
           policiais, v1008, f227, f228, policiais0, v1009, v1010, f229, addDropdown5, v1011,
           f230, v1012, v1013, nenhumaMorteRegistradaNestaSessO, f231, f232, v1014, f233, f234,
           v1015, f235, v1016, addLabel2, v1017, v1018, f236, f237, v1019, v1020, f238, f239,
@@ -6365,7 +6369,8 @@ Dono: %s
           addSection3, f241, addLabel3, f242, addTextbox2, addDropdown6, f243
 
         if grandMenuV33 then
-          local v1109, v1110, atividades, addSection22, color22, roubosHUD, cabecalho, addSection23, locais2, v1157,
+          local v1109, v1110, atividades, addSection17, coletaItensHUD, textLabel4,
+            addSection22, color22, roubosHUD, cabecalho, addSection23, locais2, v1157,
             teleportLocaisHUD, textLabel9, trabalhoECompras, addSection28, addSection29,
             textLabel11, ajustes
 
@@ -7375,7 +7380,7 @@ Dono: %s
                                         },
                                         {
                                           "Atividades", "hammer-code",
-                                          { "Farms", "Roubos", "Trabalho e compras" },
+                                          { "Farms", "Coleta", "Roubos", "Trabalho e compras" },
                                         },
                                         { "Veículos", "compass", { "Utilidades", "Carro" } },
                                         { "Ajustes", "gear", { "Configs", "Diagnóstico" } },
@@ -8424,6 +8429,11 @@ Dono: %s
               LegacyScope = "Diversos/Diversos",
             })
 
+            addSection17 = atividades.SubPagesByName.Coleta:AddSection("Coletar Itens", {
+              Column = 1,
+              LegacyScope = "Diversos/Coletar Itens",
+            })
+
             v1.f1("perfectLockpick", addSection16:AddToggle({
               Flag = "perfectLockpick",
               Text = "Perfect Lock Pick",
@@ -8452,7 +8462,7 @@ Dono: %s
 
             v1.f1("armaNoRecoil", addSection19:AddToggle({
               Flag = "armaNoRecoil",
-              Text = "Sem recoil / tremor de camera",
+              Text = "No recoil",
               Tooltip = "Desliga o coice que gira a camera a cada tiro.",
               Default = v503.armaNoRecoil,
               Callback = function(value217) v503.armaNoRecoil = value217 end,
@@ -8625,7 +8635,391 @@ Dono: %s
             }))
           end
 
+          v998 = {}
+          item = nil
+          addDropdown4 = nil
+
+          coletaItensHUD = Instance.new("Frame")
+          coletaItensHUD.Name = "ColetaItensHUD"
+          coletaItensHUD.Position = UDim2.new(1, -328, 0, 96)
+          coletaItensHUD.Size = UDim2.fromOffset(310, 300)
+          coletaItensHUD.BackgroundColor3 = oiWindow.Theme.Panel
+          coletaItensHUD.BorderSizePixel = 0
+          coletaItensHUD.Active = true
+          coletaItensHUD.ZIndex = 50
+          coletaItensHUD.Visible = v503.coletaHudEnabled
+
           do
+            coletaItensHUD.Parent = oiWindow.FloatingButton.Parent
+
+            local uiCorner5 = Instance.new("UICorner")
+            uiCorner5.CornerRadius = UDim.new(0, 10)
+            uiCorner5.Parent = coletaItensHUD
+
+            local uiStroke4 = Instance.new("UIStroke")
+            uiStroke4.Color = oiWindow.Theme.Border
+            uiStroke4.Thickness = 1
+            uiStroke4.Parent = coletaItensHUD
+
+            textLabel4 = Instance.new("TextLabel")
+            textLabel4.BackgroundTransparency = 1
+            textLabel4.Position = UDim2.fromOffset(12, 8)
+            textLabel4.Size = UDim2.new(1, -24, 0, 24)
+          end
+
+          textLabel4.Font = Enum.Font.GothamMedium
+          textLabel4.Text = "Itens no chao"
+          textLabel4.TextColor3 = oiWindow.Theme.Text
+          textLabel4.TextSize = 14
+          textLabel4.TextXAlignment = Enum.TextXAlignment.Left
+          textLabel4.Active = true
+          textLabel4.ZIndex = 51
+          textLabel4.Parent = coletaItensHUD
+
+          scrollingFrame = Instance.new("ScrollingFrame")
+          scrollingFrame.BackgroundTransparency = 1
+          scrollingFrame.BorderSizePixel = 0
+          scrollingFrame.Position = UDim2.fromOffset(10, 38)
+
+          do
+            scrollingFrame.Size = UDim2.new(1, -20, 1, -48)
+            scrollingFrame.ScrollBarThickness = 3
+            scrollingFrame.ScrollBarImageColor3 = oiWindow.Theme.TextMuted
+            scrollingFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+            scrollingFrame.CanvasSize = UDim2.new()
+            scrollingFrame.ZIndex = 51
+            scrollingFrame.Parent = coletaItensHUD
+
+            local uiListLayout = Instance.new("UIListLayout")
+            uiListLayout.Padding = UDim.new(0, 5)
+            uiListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+            uiListLayout.Parent = scrollingFrame
+
+            v999 = v1.f5(coletaItensHUD, { Titulo = textLabel4, Divisor = 32 })
+          end
+
+          do
+            v1.f4(coletaItensHUD, textLabel4)
+
+
+            addDropdown4 = addSection17:AddDropdown({
+              Text = "Item mais proximo",
+              Options = { "(procurando itens...)" },
+              Callback = function(value236)
+                local v1139 = v998[value236]
+                item = v1139 and v1139.item or nil
+              end,
+            })
+
+            function f223()
+              local v1140 = v1.f47()
+              table.clear(v998)
+              local v1141 = {}
+              local v1142
+
+              for index133, value237 in ipairs(v1140) do
+                if index133 > 20 then
+                  break
+                else
+                  local v1143 = string.format(
+                    "%d. %s  -  %dm", index133, value237.nome,
+                    math.floor(value237.distancia + 0.5)
+                  )
+
+                  v1141[#v1141 + 1] = v1143
+                  v998[v1143] = value237
+
+                  if value237.item == item then
+                    v1142 = v1143
+                  end
+                end
+              end
+
+              if #v1141 == 0 then
+                v1141[1] = "(nenhum item por perto)"
+              end
+
+              addDropdown4:SetVisible(true)
+              addDropdown4:SetOptions(v1141, true)
+
+              if v1142 then
+                addDropdown4:Set(v1142)
+              else
+                -- item sumiu (ja coletado): limpa a selecao antiga em vez de deixar o nome velho na tela
+                item = nil
+                addDropdown4:Set(#v1140 == 0 and "(nenhum item por perto)" or nil, true)
+              end
+
+              for index134, value238 in ipairs(scrollingFrame:GetChildren()) do
+                if value238:IsA("GuiObject") then
+                  value238:Destroy()
+                end
+              end
+
+              if #v1140 == 0 then
+                local textLabel5 = Instance.new("TextLabel")
+                textLabel5.BackgroundTransparency = 1
+                textLabel5.Size = UDim2.new(1, 0, 0, 28)
+                textLabel5.Font = Enum.Font.Gotham
+                textLabel5.Text = "Nenhum item dropado"
+                textLabel5.TextColor3 = oiWindow.Theme.TextMuted
+                textLabel5.TextSize = 13
+                textLabel5.ZIndex = 52
+                textLabel5.Parent = scrollingFrame
+              else
+                for index135, value239 in ipairs(v1140) do
+                  local v1144 = value239
+
+                  if index135 > 20 then
+                    break
+                  else
+                    local frame5 = Instance.new("Frame")
+                    frame5.Name = "Item_" .. index135
+                    frame5.BackgroundColor3 = oiWindow.Theme.Surface
+                    frame5.BorderSizePixel = 0
+                    frame5.Size = UDim2.new(1, -4, 0, 34)
+                    frame5.LayoutOrder = index135
+                    frame5.ZIndex = 52
+                    frame5.Parent = scrollingFrame
+
+                    local uiCorner6 = Instance.new("UICorner")
+                    uiCorner6.CornerRadius = UDim.new(0, 6)
+                    uiCorner6.Parent = frame5
+
+                    local textLabel6 = Instance.new("TextLabel")
+                    textLabel6.BackgroundTransparency = 1
+                    textLabel6.Position = UDim2.fromOffset(9, 0)
+                    textLabel6.Size = UDim2.new(1, -62, 1, 0)
+                    textLabel6.Font = Enum.Font.Gotham
+
+                    textLabel6.Text = string.format(
+                      "%s  -  %dm", v1144.nome, math.floor(v1144.distancia + 0.5)
+                    )
+
+                    textLabel6.TextColor3 = oiWindow.Theme.Text
+                    textLabel6.TextSize = 12
+                    textLabel6.TextTruncate = Enum.TextTruncate.AtEnd
+                    textLabel6.TextXAlignment = Enum.TextXAlignment.Left
+                    textLabel6.ZIndex = 53
+                    textLabel6.Parent = frame5
+
+                    local textButton3 = Instance.new("TextButton")
+                    textButton3.AnchorPoint = Vector2.new(1, 0.5)
+                    textButton3.Position = UDim2.new(1, -5, 0.5, 0)
+                    textButton3.Size = UDim2.fromOffset(42, 24)
+                    textButton3.BackgroundColor3 = oiWindow.Theme.Neon
+                    textButton3.BorderSizePixel = 0
+                    textButton3.Font = Enum.Font.GothamMedium
+                    textButton3.Text = "TP"
+                    textButton3.TextColor3 = oiWindow.Theme.Background
+                    textButton3.TextSize = 12
+                    textButton3.ZIndex = 53
+                    textButton3.Parent = frame5
+
+                    local uiCorner7 = Instance.new("UICorner")
+                    uiCorner7.CornerRadius = UDim.new(0, 5)
+                    uiCorner7.Parent = textButton3
+
+                    textButton3.Activated:Connect(function()
+                      if not v1144.item.Parent then
+                        return
+                      end
+
+                      task.spawn(function()
+                        v564(v1144, nil, true)
+                        pcall(f223)
+                      end)
+                    end)
+                  end
+                end
+              end
+            end
+
+            addSection17:AddButton({
+              Text = "Tp",
+              Callback = function()
+                local v1145 = v998[addDropdown4:Get()]
+
+                if not v1145 or not v1145.item.Parent then
+                  f223()
+
+                  oiWindow:Notify({
+                    Title = "Coletar Itens",
+                    Text = "Escolha um item da lista primeiro.",
+                  })
+
+                  return
+                end
+
+                task.spawn(function()
+                  local v1146 = v564(v1145, nil, true)
+                  f223()
+
+                  oiWindow:Notify({
+                    Title = "Coletar Itens",
+                    Text = v1146 and "Coletado: " .. v1145.nome
+                      or "Nao alcancou: " .. v1145.nome,
+                  })
+                end)
+              end,
+            })
+
+            v1.f1("itemTeleportSpeed", addSection17:AddSlider({
+              Flag = "itemTeleportSpeed",
+              Text = "Velocidade do TP (studs/s)",
+              Tooltip = "Ate 65 studs/s; reduz automaticamente para 36 quando a condicao fica instavel.",
+              Min = 20,
+              Max = 160,
+              Step = 5,
+              Default = v503.itemTeleportSpeed,
+              Callback = function(value240) v503.itemTeleportSpeed = value240 end,
+            }))
+
+            v1000 = {}
+            v1001 = {}
+
+            function f224(p503)
+              if v1000[p503] then
+                return false
+              end
+
+              v1000[p503] = true
+              v1001[#v1001 + 1] = p503
+              table.sort(v1001)
+              return true
+            end
+
+            pcall(function()
+              for index136, value241 in ipairs(replicatedStorage.Tools:GetDescendants()) do
+                if value241:IsA("Tool") then
+                  f224(value241.Name)
+                end
+              end
+            end)
+
+            local v1147 = v1.f45()
+
+            if v1147 then
+              for index137, value242 in ipairs(v1147:GetChildren()) do
+                f224(value242.Name)
+              end
+            end
+
+            v1.f1("autoColeta", addSection17:AddToggle({
+              Flag = "autoColeta",
+              Text = "Auto coletar",
+              Tooltip = "Item que aparecer no chao e estiver marcado abaixo: teleporta, coleta e volta.",
+              Default = v503.autoColeta,
+              Callback = function(value243) v503.autoColeta = value243 end,
+            }))
+
+            v1002 = v1.f1("autoColetaTipos", addSection17:AddDropdown({
+              Flag = "autoColetaTipos",
+              Text = "Tipos para coletar",
+              Multi = true,
+              Tooltip = "So coleta os tipos marcados. Nenhum marcado = nao coleta nada.",
+              Options = v1001,
+              Callback = function(value244)
+                local v1148 = {}
+
+                for index138, value245 in ipairs(value244 or {}) do
+                  v1148[value245] = true
+                end
+
+                v503.autoColetaTipos = v1148
+              end,
+            }))
+
+            function f225(p504)
+              return v503.autoColetaTipos[p504] == true
+            end
+
+            v1003 = setmetatable({}, { __mode = "k" })
+
+            function f166()
+              if v1004 or not v503.autoColeta or v502.destroyed then
+                return
+              elseif (v502.viagensAtivas or 0) > 0 then
+                return
+              else
+                local v1149 = v1.f6()
+
+                if not v1149 or v1149.Health <= 0 or v1149.SeatPart then
+                  return
+                else
+                  local v1150 = os.clock()
+
+                  for index139, value246 in ipairs(v1.f47()) do
+                    if f225(value246.nome) and (v1003[value246.item] or 0) < v1150 then
+                      local v1151 = pcall(v564, value246, nil, true)
+                      v1004 = false
+
+                      if value246.item.Parent then
+                        v1003[value246.item] = os.clock() + 15
+                      elseif v1151 then
+                        oiWindow:Notify({
+                          Title = "Auto coletar",
+                          Text = "Coletado: " .. value246.nome,
+                        })
+                      end
+
+                      pcall(f223)
+                      return
+                    end
+                  end
+
+                  return
+                end
+              end
+            end
+
+            v1004 = false
+
+            if v1147 then
+              local childAdded2 = v1147.ChildAdded
+
+              v1.f2(childAdded2:Connect(function(p505)
+                if f224(p505.Name) then
+                  pcall(v1002.SetOptions, v1002, v1001, true)
+                end
+
+                task.delay(0.3, function() task.spawn(f166) end)
+              end))
+            end
+          end
+
+          do
+            v1005 = 0
+            v1006 = 0
+            pcall(f223)
+            local heartbeat9 = runService.Heartbeat
+
+            v1.f2(heartbeat9:Connect(function()
+              if v502.destroyed then
+                return
+              end
+
+              if v503.autoColeta and os.clock() - v1006 >= 1 then
+                v1006 = os.clock()
+                task.spawn(f166)
+              end
+            end))
+
+            local heartbeat10 = runService.Heartbeat
+
+            v1.f2(heartbeat10:Connect(function()
+              if v502.destroyed then
+                return
+              end
+
+              if os.clock() - v1005 < 2 then
+                return
+              end
+
+              v1005 = os.clock()
+              pcall(f223)
+            end))
+
             addSection22 = atividades.SubPagesByName.Roubos:AddSection("Roubos", {
               Column = 1,
               LegacyScope = "Diversos/Roubos",
